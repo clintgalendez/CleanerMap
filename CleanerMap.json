@@ -1,0 +1,15 @@
+{
+  "Author": "cliga",
+  "Name": "CleanerMap",
+  "Punchline": "Hide sidequest map/minimap quest icons",
+  "Description": "Hides standard yellow sidequest icons from both map and minimap while keeping MSQ and blue-plus feature quests visible.",
+  "InternalName": "CleanerMap",
+  "AssemblyVersion": "1.0.0.0",
+  "ApplicableVersion": "any",
+  "RepoUrl": "",
+  "Tags": [
+    "map",
+    "quest",
+    "ui"
+  ]
+}
