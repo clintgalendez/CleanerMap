@@ -51,6 +51,8 @@ public sealed unsafe class Plugin : IDalamudPlugin
         this.createMapMarkersHook.Enable();
         this.createMiniMapMarkersHook.Enable();
 
+        this.RefreshMarkers();
+
         this.pluginLog.Information("CleanerMap initialized. Sidequest hiding is {State}.", this.configuration.Enabled ? "ON" : "OFF");
     }
 
@@ -68,6 +70,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
         try
         {
             MapMarkerFilter.Apply(agentMap, this.configuration.Enabled);
+            agentMap->UpdateEventMapMarkers(&agentMap->EventMarkersPtrs);
         }
         catch (Exception ex)
         {
@@ -83,6 +86,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
         try
         {
             MapMarkerFilter.Apply(agentMap, this.configuration.Enabled);
+            agentMap->UpdateEventMapMarkers(&agentMap->EventMarkersPtrs);
         }
         catch (Exception ex)
         {
@@ -119,6 +123,30 @@ public sealed unsafe class Plugin : IDalamudPlugin
         }
 
         this.pluginInterface.SavePluginConfig(this.configuration);
+        this.RefreshMarkers();
         this.pluginLog.Information("CleanerMap sidequest hiding is {State}.", this.configuration.Enabled ? "ON" : "OFF");
+    }
+
+    private void RefreshMarkers()
+    {
+        try
+        {
+            var agentMap = AgentMap.Instance();
+            if (agentMap == null)
+            {
+                return;
+            }
+
+            agentMap->ResetMapMarkers();
+            agentMap->ResetMiniMapMarkers();
+            agentMap->CreateMapMarkers(false);
+            agentMap->CreateMiniMapMarkers(false);
+            MapMarkerFilter.Apply(agentMap, this.configuration.Enabled);
+            agentMap->UpdateEventMapMarkers(&agentMap->EventMarkersPtrs);
+        }
+        catch (Exception ex)
+        {
+            this.pluginLog.Error(ex, "Failed to refresh map markers.");
+        }
     }
 }
